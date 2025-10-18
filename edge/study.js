@@ -16,13 +16,24 @@ function showWord() {
   }
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-  chrome.storage.local.get({ vocabulary: [], voiceName: '', speechRate: 1.0 }, data => {
-    words = data.vocabulary;
-    voiceName = data.voiceName;
-    speechRate = data.speechRate;
-    showWord();
+async function loadStudyData() {
+  try {
+    words = await VocabularyStore.getWordList();
+  } catch (_) {
+    words = [];
+  }
+  return new Promise(resolve => {
+    chrome.storage.local.get({ voiceName: '', speechRate: 1.0 }, data => {
+      voiceName = data.voiceName;
+      speechRate = data.speechRate;
+      resolve();
+    });
   });
+}
+
+document.addEventListener('DOMContentLoaded', async () => {
+  await loadStudyData();
+  showWord();
 
   document.getElementById('pronounce').addEventListener('click', () => {
     if (!words.length) return;
@@ -38,5 +49,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!words.length) return;
     index = (index + 1) % words.length;
     showWord();
+  });
+
+  chrome.runtime.onMessage.addListener(msg => {
+    if (msg.type === 'vocabulary-updated') {
+      loadStudyData().then(showWord);
+    }
   });
 });
