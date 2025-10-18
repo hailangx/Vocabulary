@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <title>Vocabulary</title>
+  <script src="dataStore.js"></script>
+  <script src="sync.js"></script>
   <script src="sidepanel.js" defer></script>
   <style>
     :root { color-scheme: light dark; }
@@ -33,15 +35,30 @@
     #study-mode { width: 100%; margin: 0 0 8px 0; }
     #settings { margin-bottom: 8px; }
     #settings label { display: block; margin-bottom: 4px; }
+    #sync-controls {
+      margin-bottom: 12px;
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(127, 127, 127, 0.25);
+      background: rgba(127, 127, 127, 0.08);
+    }
+    #sync-controls h2 {
+      margin: 0 0 6px;
+      font-size: 1.1em;
+    }
+    #sync-status { font-size: 0.9em; margin-bottom: 6px; }
+    #sync-controls button { margin: 2px 4px 2px 0; }
     @media (prefers-color-scheme: dark) {
       body { --bg: #1b1b1b; --fg: #f3f3f3; }
       .tab { background: #333; color: #fff; }
       button { background: #444; color: #fff; }
+      #sync-controls { border-color: rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.05); }
     }
     @media (prefers-color-scheme: light) {
       body { --bg: #ffffff; --fg: #000000; }
       .tab { background: #eee; }
       button { background: #ddd; }
+      #sync-controls { border-color: rgba(0, 0, 0, 0.12); background: rgba(0, 0, 0, 0.04); }
     }
   </style>
 </head>
@@ -67,6 +84,16 @@
       <button id="export-vocab">Export</button>
       <button id="import-vocab">Import</button>
       <input type="file" id="import-file" accept="application/json" style="display:none" />
+    </div>
+    <div id="sync-controls">
+      <h2>Cloud Sync</h2>
+      <div id="sync-status">Not connected</div>
+      <div>
+        <button id="connect-google">Connect Google Drive</button>
+        <button id="connect-onedrive">Connect OneDrive</button>
+        <button id="disconnect-sync">Disconnect</button>
+        <button id="sync-now">Sync Now</button>
+      </div>
     </div>
     <ul id="list"></ul>
   </section>

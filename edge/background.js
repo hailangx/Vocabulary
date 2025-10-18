@@ -1,3 +1,5 @@
+importScripts('dataStore.js');
+
 chrome.runtime.onInstalled.addListener(() => {
   chrome.contextMenus.create({
     id: 'addToVocabulary',
@@ -13,18 +15,21 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
   if (info.menuItemId === 'addToVocabulary' && info.selectionText) {
     const text = info.selectionText.trim();
     if (!text) return;
-    chrome.storage.local.get({ vocabulary: [] }, ({ vocabulary }) => {
-      const already = vocabulary.includes(text);
-      if (!already) {
-        vocabulary.push(text);
-        chrome.storage.local.set({ vocabulary }, () => {
-          chrome.runtime.sendMessage({ type: 'vocabulary-updated' });
-          if (tab && tab.id != null) showToast(tab.id, `Added: ${text}`, 1600);
-        });
-      } else if (tab && tab.id != null) {
-        showToast(tab.id, `Already in list: ${text}`, 1400);
-      }
-    });
+    VocabularyStore.addWord(text)
+      .then(result => {
+        if (tab && tab.id != null) {
+          if (result.status === 'added') {
+            showToast(tab.id, `Added: ${text}`, 1600);
+          } else if (result.status === 'duplicate') {
+            showToast(tab.id, `Already in list: ${text}`, 1400);
+          }
+        }
+      })
+      .catch(() => {
+        if (tab && tab.id != null) {
+          showToast(tab.id, 'Failed to add word', 1600);
+        }
+      });
   }
 });
 
@@ -44,18 +49,19 @@ chrome.commands?.onCommand.addListener((command) => {
         (results) => {
           const text = results && results[0] && (results[0].result || '').trim();
           if (!text) return;
-          chrome.storage.local.get({ vocabulary: [] }, ({ vocabulary }) => {
-            const already = vocabulary.includes(text);
-            if (!already) {
-              vocabulary.push(text);
-              chrome.storage.local.set({ vocabulary }, () => {
-                chrome.runtime.sendMessage({ type: 'vocabulary-updated' });
+          VocabularyStore.addWord(text)
+            .then(result => {
+              if (tab.id == null) return;
+              if (result.status === 'added') {
                 showToast(tab.id, `Added: ${text}`, 1600);
-              });
-            } else {
-              showToast(tab.id, `Already in list: ${text}`, 1400);
-            }
-          });
+              } else if (result.status === 'duplicate') {
+                showToast(tab.id, `Already in list: ${text}`, 1400);
+              }
+            })
+            .catch(() => {
+              if (tab.id == null) return;
+              showToast(tab.id, 'Failed to add word', 1600);
+            });
         }
       );
     });
